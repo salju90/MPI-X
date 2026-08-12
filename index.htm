@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mancing Ide Argumen - Game Edukatif</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #e0f7fa;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+  }
+  #gameContainer {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  }
+  #scoreBoard {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  #questionSection {
+    text-align: center;
+  }
+  #questionText {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+  }
+  .answerBtn {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    font-size: 1em;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background-color: #00796b;
+    color: #fff;
+  }
+  #feedback {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 1.2em;
+  }
+  #guguran {
+    font-size: 3em;
+    color: #0288d1;
+    display: none;
+    text-align: center;
+  }
+  #emojiSad {
+    font-size: 3em;
+    display: none;
+    text-align: center;
+  }
+  #nextBtn {
+    display: none;
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 1em;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background-color: #388e3c;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<h1>Mancing Ide Argumen</h1>
+<div id="gameContainer">
+  <div id="scoreBoard">
+    <div>Skor: <span id="score">0</span></div>
+    <div>Waktu: <span id="timer">30</span>s</div>
+  </div>
+  <div id="questionSection">
+    <div id="questionText">Klik "Memancing" untuk mulai.</div>
+    <button id="startBtn">Memancing</button>
+  </div>
+  <div id="answerSection" style="display:none;">
+    <button class="answerBtn" id="answer0"></button>
+    <button class="answerBtn" id="answer1"></button>
+    <button class="answerBtn" id="answer2"></button>
+    <button class="answerBtn" id="answer3"></button>
+  </div>
+  <div id="feedback"></div>
+  <div id="guguran">💦</div>
+  <div id="emojiSad">😢</div>
+  <button id="nextBtn">Pertanyaan Berikutnya</button>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Ide pokok dalam sebuah teks argumentasi biasanya terletak di...",
+    options: [
+      "Paragraf pembuka dan penutup",
+      "Paragraf tengah",
+      "Judul dan paragraf pembuka",
+      "Paragraf penutup"
+    ],
+    answer: 0,
+    explanation: "Betul! Ide pokok biasanya terletak di paragraf pembuka dan penutup."
+  },
+  {
+    text: "Jenis paragraf yang berisi fakta disebut...",
+    options: [
+      "Paragraf argumentasi",
+      "Paragraf narasi",
+      "Paragraf eksposisi",
+      "Paragraf opini"
+    ],
+    answer: 2,
+    explanation: "Paragraf eksposisi biasanya berisi fakta-fakta."
+  },
+  {
+    text: "Opini adalah...",
+    options: [
+      "Keterangan berdasarkan fakta",
+      "Pendapat pribadi yang tidak selalu didukung fakta",
+      "Data statistik",
+      "Kesimpulan dari fakta"
+    ],
+    answer: 1,
+    explanation: "Opini adalah pendapat pribadi yang tidak selalu didukung fakta."
+  }
+  // Tambahkan pertanyaan lainnya sesuai kebutuhan
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let timerInterval;
+let timeLeft = 30;
+
+const startBtn = document.getElementById('startBtn');
+const questionText = document.getElementById('questionText');
+const answerBtns = [
+  document.getElementById('answer0'),
+  document.getElementById('answer1'),
+  document.getElementById('answer2'),
+  document.getElementById('answer3')
+];
+const answerSection = document.getElementById('answerSection');
+const feedback = document.getElementById('feedback');
+const guguran = document.getElementById('guguran');
+const emojiSad = document.getElementById('emojiSad');
+const nextBtn = document.getElementById('nextBtn');
+const scoreSpan = document.getElementById('score');
+const timerSpan = document.getElementById('timer');
+
+startBtn.addEventListener('click', startGame);
+nextBtn.addEventListener('click', loadNextQuestion);
+
+function startGame() {
+  startBtn.style.display = 'none';
+  loadQuestion();
+  startTimer();
+}
+
+function loadQuestion() {
+  resetFeedback();
+  const q = questions[currentQuestionIndex];
+  questionText.textContent = q.text;
+  answerBtns.forEach((btn, index) => {
+    btn.textContent = q.options[index];
+    btn.disabled = false;
+    btn.style.backgroundColor = '#00796b';
+  });
+  answerSection.style.display = 'block';
+  nextBtn.style.display = 'none';
+  timeLeft = 30;
+  timerSpan.textContent = timeLeft;
+  clearInterval(timerInterval);
+  startTimer();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerSpan.textContent = timeLeft;
+    if (timeLeft === 0) {
+      clearInterval(timerInterval);
+      showFeedback(false, 'Waktu habis!');
+      disableAnswers();
+      nextBtn.style.display = 'block';
+    }
+  }, 1000);
+}
+
+function disableAnswers() {
+  answerBtns.forEach(btn => btn.disabled = true);
+}
+
+function loadNextQuestion() {
+  currentQuestionIndex++;
+  if (currentQuestionIndex >= questions.length) {
+    showFinalScore();
+    return;
+  }
+  loadQuestion();
+}
+
+function showFinalScore() {
+  questionText.textContent = `Permainan selesai! Skor akhir Anda: ${score}`;
+  answerSection.style.display = 'none';
+  feedback.innerHTML = '';
+  nextBtn.style.display = 'none';
+  clearInterval(timerInterval);
+}
+
+function resetFeedback() {
+  feedback.innerHTML = '';
+  guguran.style.display = 'none';
+  emojiSad.style.display = 'none';
+}
+
+answerBtns.forEach((btn, index) => {
+  btn.addEventListener('click', () => {
+    clearInterval(timerInterval);
+    const q = questions[currentQuestionIndex];
+    if (index === q.answer) {
+      // Jawaban benar
+      score += 10;
+      scoreSpan.textContent = score;
+      showFeedback(true, q.explanation);
+      showGuguran();
+    } else {
+      // Jawaban salah
+      showFeedback(false, q.explanation);
+    }
+    disableAnswers();
+    nextBtn.style.display = 'block';
+  });
+});
+
+function showFeedback(isCorrect, explanation) {
+  if (isCorrect) {
+    feedback.innerHTML = '✅ Benar!<br>' + explanation;
+  } else {
+    feedback.innerHTML = '❌ Salah!<br>' + explanation;
+  }
+}
+
+function showGuguran() {
+  guguran.style.display = 'block';
+  setTimeout(() => {
+    guguran.style.display = 'none';
+  }, 1000);
+}
+</script>
+
+</body>
+</html>
